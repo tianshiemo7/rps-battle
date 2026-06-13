@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚔️ 竞技场 — PVP 联机对战</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- 顶部栏 -->
+  <div id="top-bar">
+    <h1>⚔️ PVP 竞技场</h1>
+    <span id="room-badge" style="display:none;">房间 —</span>
+    <span id="connection-status">🔴 未连接</span>
+  </div>
+
+  <!-- 大厅 -->
+  <div id="lobby" class="overlay-panel">
+    <div class="menu-panel">
+      <h2>🎮 游戏大厅</h2>
+      <div class="form-group">
+        <label>昵称</label>
+        <input type="text" id="name-input" placeholder="输入昵称" maxlength="8">
+      </div>
+      <div class="form-group">
+        <label>回合数</label>
+        <select id="rounds-select">
+          <option value="1">1 回合</option>
+          <option value="3" selected>3 回合</option>
+          <option value="5">5 回合</option>
+          <option value="7">7 回合</option>
+          <option value="9">9 回合</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="create-room-btn">🏠 创建房间</button>
+      <div class="join-row">
+        <input type="text" id="room-code-input" placeholder="房间号 (4位)" maxlength="4" style="flex:1;">
+        <button class="btn btn-info" id="join-room-btn">🚪 加入</button>
+      </div>
+      <div class="ip-display">主机: <span id="host-ip">—</span></div>
+    </div>
+
+    <div class="menu-panel">
+      <h2>📋 规则</h2>
+      <div class="rules-text">
+        <p>🎯 2-6人混战，最后存活者获胜</p>
+        <p>🗺️ 300×300 程序化生成地图</p>
+        <p>🃏 每轮抽5选3张卡牌</p>
+        <p>⚔️ 5种武器 + 3种装备 + 16种被动</p>
+        <p>⏱️ 每轮60秒</p>
+        <p>🕹️ WASD移动 | 鼠标点击攻击</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 等待区 -->
+  <div id="waiting-area" style="display:none;" class="overlay-panel">
+    <div class="menu-panel" style="width:450px;">
+      <h2>👥 等待玩家</h2>
+      <div id="player-list-waiting"></div>
+      <div id="config-display"></div>
+      <button class="btn btn-success" id="ready-btn">✅ 准备</button>
+      <button class="btn btn-warning" id="start-force-btn" style="display:none;">🚀 强制开始</button>
+    </div>
+  </div>
+
+  <!-- 卡片选择 -->
+  <div id="card-pick-overlay" style="display:none;" class="full-overlay">
+    <div class="card-pick-panel">
+      <h2 id="card-pick-title">🃏 选择你的卡牌</h2>
+      <div id="card-pick-timer">剩余时间: 20s</div>
+      <div id="card-pick-hint"></div>
+      <div id="card-pick-container" class="card-grid"></div>
+      <button class="btn btn-primary" id="card-confirm-btn" disabled>确认选择 (0/3)</button>
+    </div>
+  </div>
+
+  <!-- 卡牌揭示 -->
+  <div id="cards-reveal-overlay" style="display:none;" class="full-overlay">
+    <div class="reveal-panel">
+      <h2>🔍 卡牌揭示</h2>
+      <div id="reveal-container"></div>
+      <div class="countdown-text">战斗即将开始...</div>
+    </div>
+  </div>
+
+  <!-- 游戏区 -->
+  <div id="game-area" style="display:none;">
+    <canvas id="game-canvas"></canvas>
+    <!-- HUD -->
+    <div id="hud">
+      <div id="hud-top">
+        <span id="hud-round">第 1 回合</span>
+        <span id="hud-timer">⏱ 60s</span>
+        <span id="hud-alive">👥 6人存活</span>
+      </div>
+      <div id="hud-player-stats"></div>
+    </div>
+    <!-- 小地图 -->
+    <canvas id="minimap-canvas" width="120" height="120"></canvas>
+    <!-- 击杀信息 -->
+    <div id="kill-feed"></div>
+    <!-- 攻击特效覆盖 -->
+    <div id="effect-overlay"></div>
+  </div>
+
+  <!-- 回合结果 -->
+  <div id="round-result-overlay" style="display:none;" class="full-overlay">
+    <div class="result-panel">
+      <h2 id="round-result-title">🏆 回合结束</h2>
+      <div id="round-winner-display"></div>
+      <div id="round-standings"></div>
+      <div class="countdown-text">下一回合即将开始...</div>
+    </div>
+  </div>
+
+  <!-- 游戏结束 -->
+  <div id="game-over-overlay" style="display:none;" class="full-overlay">
+    <div class="result-panel">
+      <h2 id="game-over-emoji">🏆</h2>
+      <h2 id="game-over-text">游戏结束</h2>
+      <div id="final-standings"></div>
+      <button class="btn btn-warning" id="restart-btn">🔄 再来一局</button>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="cards.js"></script>
+<script src="perlin.js"></script>
+<script src="renderer.js"></script>
+<script src="input.js"></script>
+<script src="ui.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
